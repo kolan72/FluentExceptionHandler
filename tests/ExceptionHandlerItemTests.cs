@@ -145,7 +145,7 @@ namespace FluentExceptionHandler.Tests
 		[Test]
 		public void Should_PreserveExistingStatusCode_WhenNoMapperConfigured()
 		{
-			// Arrange — simulates middleware StatusCodeSelector / BadHttpRequestException value
+			// Arrange — simulates a status pre-set by middleware (e.g. StatusCodeSelector) or a caller
 			var handler = new ExceptionHandlerItem<Exception>(_logger);
 			var exception = new Exception("Test");
 			_httpContext.Response.StatusCode = StatusCodes.Status403Forbidden;

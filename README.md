@@ -292,9 +292,9 @@ Configure structured logging per exception type:
 
 Status code resolution when a handler runs, in order of precedence:
 
-1. **Mapper wins** — if `SetResponseStatusCode` is configured on the handler, its mapper result is written and **overrides** any status already on the response (including one set by `ExceptionHandlerOptions.StatusCodeSelector` or the framework's `BadHttpRequestException` mapping).
-2. **Preserve non-200** — otherwise, if the response already carries a non-`200` status (set by the middleware before the handler runs), it is left untouched.
-3. **Default 500** — otherwise (status is still `200`, e.g. direct `IFluentExceptionHandler.Handle()` usage), `500 Internal Server Error` is written.
+1. **Mapper wins** — if `SetResponseStatusCode` is configured on the handler, its mapper result is written and **overrides** any status already on the response (for example a value set by `.NET 9`'s `ExceptionHandlerOptions.StatusCodeSelector` or by the exception-handling middleware before invoking the handler).
+2. **Preserve non-200** — otherwise, if the response already carries a non-`200` status (for example the `.NET 9` `StatusCodeSelector` result, the middleware's pre-set `500`, or a status set by the caller before direct `IFluentExceptionHandler.Handle()` use), it is left untouched.
+3. **Default 500** — otherwise, when the status is still `200` (for example direct `Handle()` use with a fresh `DefaultHttpContext`, or a `StatusCodeSelector` that returned `200`), `500 Internal Server Error` is written.
 
 Status code is set before the `ProblemDetailsContext` is built, so `ProblemDetails.Status` reflects the effective status code.
 
@@ -302,7 +302,7 @@ Status code is set before the `ProblemDetailsContext` is built, so `ProblemDetai
 
 - By default, this library writes **no log entry** — the ASP.NET Core exception-handling middleware owns diagnostics (it logs an exception on .NET 8/9 and suppresses diagnostics by default on .NET 10+ when `TryHandleAsync` returns `true`).
 - Configure per-handler structured logging with `LogWith`; it is called only when the handler matches.
-- Logging occurs before status code is set and before context is built.
+- Logging occurs before status code is set and before context is built, so `HttpContext.Response.StatusCode` read inside `LogWith` is still the pre-resolution value (the middleware's status, or `200` for direct calls).
 
 ### 🔄 Fallback Handler
 
@@ -334,4 +334,4 @@ app.UseExceptionHandler(new ExceptionHandlerOptions
 });
 ```
 
-> If `SetResponseStatusCode` is configured on a handler, it **overrides** the `StatusCodeSelector`.
+> If `SetResponseStatusCode` is configured on a handler, it **overrides** the `StatusCodeSelector`. If no mapper is configured, the selector's non-`200` result is preserved by the precedence rule above.

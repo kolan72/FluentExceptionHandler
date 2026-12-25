@@ -54,8 +54,8 @@ namespace FluentExceptionHandler
 
 		/// <summary>
 		/// Sets the HTTP response status code for the specified exception using the following precedence:
-		/// a configured status code mapper wins; otherwise an already-set non-200 status (e.g. from the
-		/// middleware's <c>StatusCodeSelector</c> or <c>BadHttpRequestException</c>) is preserved;
+		/// a configured status code mapper wins; otherwise an already-set non-200 status (e.g. from
+		/// .NET 9's <c>StatusCodeSelector</c> or the middleware) is preserved;
 		/// otherwise 500 is written (fresh/direct usage where the status is still 200).
 		/// </summary>
 		/// <param name="exception">The exception being handled.</param>
