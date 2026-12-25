@@ -15,6 +15,8 @@
     <PackageTags>ProblemDetails Exception</PackageTags>
     <PackageIcon>FEH.png</PackageIcon>
     <PackageReadmeFile>NuGet.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/kolan72/FluentExceptionHandler</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/kolan72/FluentExceptionHandler</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
   </PropertyGroup>
 
