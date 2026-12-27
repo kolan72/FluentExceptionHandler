@@ -122,7 +122,7 @@ dotnet add package FluentExceptionHandler
 Or add a `PackageReference` directly to your `.csproj`:
 
 ```xml
-<PackageReference Include="FluentExceptionHandler" Version="0.2.0" />
+<PackageReference Include="FluentExceptionHandler" Version="0.2.1" />
 ```
 
 ## 🚀 Quick Start
