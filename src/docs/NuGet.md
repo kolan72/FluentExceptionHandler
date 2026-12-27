@@ -8,7 +8,7 @@ A fluent, type-safe exception handling library for ASP.NET Core that integrates 
 - **Type-safe handlers** — Generic `HandlerFor<TException>` with compile-time type checking
 - **Exception filtering** — Optional predicates to match specific exception conditions
 - **Custom status codes** — Map exceptions to appropriate HTTP status codes per handler
-- **Structured logging** — Per-handler logging configuration with `ILogger` integration
+- **Per-handler logging** — Opt-in `LogWith` hook wired to the handler's `ILogger` (category = exception type)
 - **Rich ProblemDetails** — Full customization of RFC 9457 `ProblemDetails` responses
 - **Extension support** — Add custom data to problem details via extensions
 - **Fallback handling** — Catch-all handler for unmatched exceptions
@@ -113,10 +113,16 @@ app.UseExceptionHandler();
 
 ## 📦 Installation
 
-Reference the project from your ASP.NET Core app:
+Install the `FluentExceptionHandler` NuGet package into your ASP.NET Core project:
 
 ```bash
-dotnet add <your-app>.csproj reference .\src\FluentExceptionHandler.csproj
+dotnet add package FluentExceptionHandler
+```
+
+Or add a `PackageReference` directly to your `.csproj`:
+
+```xml
+<PackageReference Include="FluentExceptionHandler" Version="0.2.0" />
 ```
 
 ## 🚀 Quick Start
@@ -262,7 +268,7 @@ Add custom data to problem details responses:
 
 ### 📝 Custom Logging
 
-Configure structured logging per exception type:
+Configure logging per exception type:
 
 ```csharp
 .HandlerFor<PaymentFailedException>()
@@ -301,7 +307,7 @@ Status code is set before the `ProblemDetailsContext` is built, so `ProblemDetai
 ### 📝 Logging
 
 - By default, this library writes **no log entry** — the ASP.NET Core exception-handling middleware owns diagnostics (it logs an exception on .NET 8/9 and suppresses diagnostics by default on .NET 10+ when `TryHandleAsync` returns `true`).
-- Configure per-handler structured logging with `LogWith`; it is called only when the handler matches.
+- Configure opt-in per-handler logging with `LogWith`; it is called only when the handler matches. Because the delegate receives the handler's `ILogger`, message templates emit structured events; the library itself adds no log properties or scopes.
 - Logging occurs before status code is set and before context is built, so `HttpContext.Response.StatusCode` read inside `LogWith` is still the pre-resolution value (the middleware's status, or `200` for direct calls).
 
 ### 🔄 Fallback Handler
