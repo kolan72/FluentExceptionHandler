@@ -8,7 +8,7 @@ A fluent, type-safe exception handling library for ASP.NET Core that integrates 
 - **Type-safe handlers** — Generic `HandlerFor<TException>` with compile-time type checking
 - **Exception filtering** — Optional predicates to match specific exception conditions
 - **Custom status codes** — Map exceptions to appropriate HTTP status codes per handler
-- **Per-handler logging** — Opt-in `LogWith` hook wired to the handler's `ILogger` (category = exception type)
+- **Per-handler logging** — Opt-in `LogWith` hook wired to the handler's `ILogger` (logger category = `TException` for typed handlers)
 - **Rich ProblemDetails** — Full customization of RFC 9457 `ProblemDetails` responses
 - **Extension support** — Add custom data to problem details via extensions
 - **Fallback handling** — Catch-all handler for unmatched exceptions
