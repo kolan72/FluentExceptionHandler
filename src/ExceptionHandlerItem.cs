@@ -26,9 +26,13 @@ namespace FluentExceptionHandler
 				else
 					_errorFilter = ex => errorFilter((TException)ex);
 			}
+			else if (errorFilter is null)
+			{
+				_errorFilter = ex => ex.GetType() == typeof(TException);
+			}
 			else
 			{
-				_errorFilter = ex => ex.GetType() == typeof(TException) && (errorFilter?.Invoke((TException)ex) ?? true);
+				_errorFilter = ex => ex.GetType() == typeof(TException) && errorFilter((TException)ex);
 			}
 
 			Logger = logger;
@@ -83,8 +87,8 @@ namespace FluentExceptionHandler
 		/// Determines whether this item can handle the specified exception.
 		/// </summary>
 		/// <param name="exception">The exception to test.</param>
-		/// <returns><see langword="true"/> if this item can handle the exception; otherwise, <see langword="false"/>.</returns>
-		public bool CanHandle(Exception exception) => _errorFilter(exception);
+		/// <returns><see langword="true"/> if this item can handle the exception; otherwise, <see langword="false"/>. Returns <see langword="false"/> when <paramref name="exception"/> is <see langword="null"/>.</returns>
+		public bool CanHandle(Exception exception) => exception is not null && _errorFilter(exception);
 
 		/// <summary>
 		/// Logs the specified exception using the configured logging handler, if any.

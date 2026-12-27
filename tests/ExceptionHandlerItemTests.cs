@@ -50,6 +50,54 @@ namespace FluentExceptionHandler.Tests
 		}
 
 		[Test]
+		public void Should_NotHandleDerivedExceptionTypeWhenCustomFilterProvided()
+		{
+			// Arrange
+			var handler = new ExceptionHandlerItem<ArgumentException>(_logger, _ => true);
+#pragma warning disable S3928 // Parameter names used into ArgumentException constructors should match an existing one 
+			var exception = new ArgumentNullException("Test");
+#pragma warning restore S3928 // Parameter names used into ArgumentException constructors should match an existing one 
+
+			// Act
+			var canHandle = handler.CanHandle(exception);
+
+			// Assert
+			Assert.That(canHandle, Is.False);
+		}
+
+		[Test]
+		public void Should_ReturnFalse_WhenExceptionIsNull()
+		{
+			// Arrange
+			var handler = new ExceptionHandlerItem<ArgumentException>(_logger);
+
+			// Act
+			var canHandle = handler.CanHandle(null!);
+
+			// Assert
+			Assert.That(canHandle, Is.False);
+		}
+
+		[Test]
+		public void Should_NotInvokeFilter_WhenExceptionIsNull()
+		{
+			// Arrange
+			var filterInvoked = false;
+			var handler = new ExceptionHandlerItem<ArgumentException>(_logger, _ =>
+			{
+				filterInvoked = true;
+				return true;
+			});
+
+			// Act
+			var canHandle = handler.CanHandle(null!);
+
+			// Assert
+			Assert.That(canHandle, Is.False);
+			Assert.That(filterInvoked, Is.False);
+		}
+
+		[Test]
 		public void Should_NotHandleDifferentExceptionTypeWhenNoFilterProvided()
 		{
 			// Arrange

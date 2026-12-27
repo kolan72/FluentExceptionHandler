@@ -23,14 +23,16 @@ namespace FluentExceptionHandler
 		/// <returns>A default problem details context instance.</returns>
 		internal static ProblemDetailsContext GetDefaultContext(HttpContext context, Exception exception)
 		{
+			var exceptionType = exception.GetType();
+
 			return new ProblemDetailsContext
 			{
 				HttpContext = context,
 				Exception = exception,
 				ProblemDetails = new ProblemDetails
 				{
-					Type = exception.GetType().Name,
-					Title = exception.GetType().FullName,
+					Type = exceptionType.Name,
+					Title = exceptionType.FullName,
 					Detail = exception.Message,
 					Status = context.Response.StatusCode,
 					Instance = context.Request.Path
